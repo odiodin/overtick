@@ -100,10 +100,13 @@ pub fn decode_tick_frame_cached(
             missing_terrain.push(name);
         }
     }
-    if time % 64 == 0
-        && let Some(c) = cache
-    {
-        c.bodies.retain(|id, _| rooms.values().any(|rm| rm.creeps.iter().any(|cr| cr.id == *id)));
+    if let Some(c) = cache {
+        // Pooled rooms are taken by name: those left over are out of sight.
+        pool.clear();
+        if time % 64 == 0 {
+            c.bodies
+                .retain(|id, _| rooms.values().any(|rm| rm.creeps.iter().any(|cr| cr.id == *id)));
+        }
     }
     let header =
         TickHeader { time, user, user_state, cpu, season12_score, user_site_count, channel_revs };
